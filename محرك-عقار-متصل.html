@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مسّاح — محرك بحث العقار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#1B2A4A;
+    --night-2:#121E38;
+    --sand:#F2EAD8;
+    --sand-2:#E8DCC0;
+    --clay:#B5563A;
+    --brass:#C9A227;
+    --ink:#23201B;
+    --line: rgba(35,32,27,0.16);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--sand);
+    color:var(--ink);
+    font-family:'IBM Plex Sans Arabic', sans-serif;
+    min-height:100vh;
+  }
+  .hero{
+    background:linear-gradient(180deg,var(--night) 0%, var(--night-2) 100%);
+    color:var(--sand);
+    padding:48px 24px 64px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(201,162,39,0.06) 0 2px, transparent 2px 26px),
+      repeating-linear-gradient(-45deg, rgba(201,162,39,0.06) 0 2px, transparent 2px 26px);
+    pointer-events:none;
+  }
+  .hero-inner{max-width:760px;margin:0 auto;position:relative;text-align:center;}
+  .eyebrow{
+    font-size:13px;
+    letter-spacing:2px;
+    color:var(--brass);
+    margin-bottom:10px;
+    font-weight:600;
+  }
+  h1{
+    font-family:'Aref Ruqaa', serif;
+    font-size:44px;
+    margin:0 0 8px;
+    font-weight:700;
+  }
+  .sub{
+    font-size:16px;
+    color:rgba(242,234,216,0.75);
+    max-width:520px;
+    margin:0 auto 32px;
+    line-height:1.8;
+  }
+  .search-wrap{
+    background:var(--sand);
+    border-radius:16px;
+    padding:8px;
+    display:flex;
+    gap:8px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.25);
+  }
+  #q{
+    flex:1;
+    border:none;
+    background:transparent;
+    padding:16px 18px;
+    font-family:'IBM Plex Sans Arabic',sans-serif;
+    font-size:16px;
+    color:var(--ink);
+    outline:none;
+  }
+  #q::placeholder{color:#8a8272;}
+  #searchBtn{
+    background:var(--clay);
+    color:var(--sand);
+    border:none;
+    border-radius:10px;
+    padding:0 26px;
+    font-family:'IBM Plex Sans Arabic',sans-serif;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  #searchBtn:hover{background:#9c4830;}
+  #searchBtn:disabled{opacity:0.6;cursor:default;}
+  .examples{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    margin-top:18px;
+  }
+  .ex-chip{
+    background:rgba(242,234,216,0.08);
+    border:1px solid rgba(242,234,216,0.25);
+    color:rgba(242,234,216,0.85);
+    padding:6px 14px;
+    border-radius:100px;
+    font-size:13px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .ex-chip:hover{background:rgba(242,234,216,0.18);}
+
+  .content{max-width:900px;margin:0 auto;padding:36px 24px 80px;}
+
+  .api-status{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    color:#736c58;
+    margin-bottom:20px;
+    justify-content:center;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:#c0392b;}
+  .dot.ok{background:#2e7d32;}
+
+  .receipt{
+    background:#fff;
+    border:1px dashed var(--line);
+    border-radius:12px;
+    padding:20px 22px;
+    margin-bottom:28px;
+    display:none;
+  }
+  .receipt.show{display:block;}
+  .receipt-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+    padding-bottom:12px;
+    border-bottom:1px dashed var(--line);
+  }
+  .stamp{
+    width:30px;height:30px;border-radius:50%;
+    background:var(--brass);
+    color:var(--night);
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;font-weight:700;
+    flex-shrink:0;
+  }
+  .receipt-title{font-weight:600;font-size:14px;color:#54503f;}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;}
+  .filter-tag{
+    background:var(--sand);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:6px 12px;
+    font-size:13px;
+    display:flex;
+    gap:6px;
+  }
+  .filter-tag b{color:var(--clay);font-weight:600;}
+
+  .results-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:16px;
+  }
+  .results-count{font-family:'Aref Ruqaa',serif;font-size:22px;}
+  .results-count span{color:var(--clay);}
+
+  .cards{display:flex;flex-direction:column;gap:14px;}
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px 22px;
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    align-items:center;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(27,42,74,0.08);}
+  .card-main{flex:1;}
+  .card-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .badge{
+    background:var(--night);
+    color:var(--sand);
+    font-size:11px;
+    padding:3px 10px;
+    border-radius:100px;
+    font-weight:600;
+  }
+  .badge.rent{background:var(--brass);color:var(--night);}
+  .card-title{font-weight:700;font-size:16px;}
+  .card-loc{color:#736c58;font-size:13px;margin-top:2px;}
+  .card-meta{display:flex;gap:16px;margin-top:10px;font-size:13px;color:#54503f;}
+  .card-meta span b{color:var(--ink);}
+  .card-feats{margin-top:8px;font-size:12px;color:#9c9480;}
+  .card-price{
+    text-align:left;
+    flex-shrink:0;
+    font-family:'Aref Ruqaa',serif;
+    font-size:22px;
+    color:var(--clay);
+    white-space:nowrap;
+  }
+  .card-price small{display:block;font-family:'IBM Plex Sans Arabic',sans-serif;font-size:11px;color:#9c9480;}
+
+  .empty{
+    text-align:center;
+    padding:60px 20px;
+    color:#8a8272;
+  }
+  .empty b{display:block;font-family:'Aref Ruqaa',serif;font-size:20px;color:var(--ink);margin-bottom:6px;}
+
+  .error-box{
+    background:#fdecea;
+    border:1px solid #f5c6cb;
+    color:#7a2a20;
+    padding:16px 18px;
+    border-radius:10px;
+    font-size:13px;
+    line-height:1.9;
+    margin-bottom:20px;
+  }
+  .error-box code{
+    background:rgba(0,0,0,0.06);
+    padding:2px 6px;
+    border-radius:4px;
+    font-family:monospace;
+  }
+
+  @media (max-width:600px){
+    h1{font-size:32px;}
+    .search-wrap{flex-direction:column;}
+    #searchBtn{padding:14px;}
+    .card{flex-direction:column;align-items:stretch;}
+    .card-price{text-align:right;}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">متصل بقاعدة بيانات حقيقية — 800 عقار</div>
+    <h1>مسّاح</h1>
+    <p class="sub">اكتب مواصفات العقار اللي تبغاه بأسلوبك الطبيعي، وهو يفهمها ويطلع لك النتائج المطابقة.</p>
+    <div class="search-wrap">
+      <input id="q" type="text" placeholder="مثال: شقة في الرياض حي الملقا 200 متر ثلاث غرف مع حوش">
+      <button id="searchBtn" onclick="runSearch()">ابحث</button>
+    </div>
+    <div class="examples">
+      <div class="ex-chip" onclick="setQuery(this)">فيلا في جدة حي الروضة اربع غرف مسبح</div>
+      <div class="ex-chip" onclick="setQuery(this)">شقة للإيجار في الدمام قريب من 400 الف</div>
+      <div class="ex-chip" onclick="setQuery(this)">دور في الرياض حي النرجس مع دخول خاص وموقف</div>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="api-status">
+    <div class="dot" id="statusDot"></div>
+    <span id="statusText">جاري التحقق من اتصال الـ API...</span>
+  </div>
+
+  <div id="errorBox" class="error-box" style="display:none;">
+    ما قدرنا نتصل بالـ API. تأكدي إن السيرفر شغال بالـ Terminal بهذا الأمر:<br>
+    <code>py -m uvicorn api:app --reload</code><br>
+    وإنك فاتحة هذا الملف مباشرة (double-click) وليس عبر رابط آخر.
+  </div>
+
+  <div class="receipt" id="receipt">
+    <div class="receipt-head">
+      <div class="stamp">✓</div>
+      <div class="receipt-title">كذا فهمت طلبك</div>
+    </div>
+    <div class="filters" id="filtersBox"></div>
+  </div>
+
+  <div class="results-head">
+    <div class="results-count" id="resultsCount">ابدأي بالبحث <span id="countNum"></span></div>
+  </div>
+
+  <div class="cards" id="cards"></div>
+
+</div>
+
+<script>
+const API_BASE = "http://127.0.0.1:8000";
+
+const filterLabels = {
+  city:"المدينة", neighborhood:"الحي", type:"النوع", purpose:"الغرض",
+  rooms:"الغرف", area:"المساحة", price:"السعر", features:"المميزات"
+};
+
+async function checkApiStatus(){
+  const dot = document.getElementById('statusDot');
+  const text = document.getElementById('statusText');
+  try{
+    const res = await fetch(`${API_BASE}/search?q=test`);
+    if(res.ok){
+      dot.classList.add('ok');
+      text.textContent = "متصل بالـ API بنجاح";
+    } else {
+      throw new Error("bad response");
+    }
+  }catch(e){
+    text.textContent = "غير متصل بالـ API";
+    document.getElementById('errorBox').style.display = 'block';
+  }
+}
+
+function renderReceipt(f){
+  const box = document.getElementById('filtersBox');
+  const receipt = document.getElementById('receipt');
+  const keys = Object.keys(f || {});
+  if(keys.length === 0){
+    receipt.classList.remove('show');
+    return;
+  }
+  receipt.classList.add('show');
+  box.innerHTML = keys.map(k=>{
+    let val = f[k];
+    if(k === 'area') val = '~' + val + ' م²';
+    if(k === 'price') val = '~' + Number(val).toLocaleString('en-US') + ' ريال';
+    if(k === 'rooms') val = val + ' غرف';
+    if(k === 'features') val = val.join('، ');
+    return `<div class="filter-tag">${filterLabels[k] || k}: <b>${val}</b></div>`;
+  }).join('');
+}
+
+function renderResults(results, query){
+  const cards = document.getElementById('cards');
+  const countNum = document.getElementById('countNum');
+  const resultsCount = document.getElementById('resultsCount');
+
+  resultsCount.childNodes[0].textContent = query ? 'عقارات مطابقة ' : 'ابدأي بالبحث ';
+  countNum.textContent = query ? results.length : '';
+
+  if(!query){
+    cards.innerHTML = '';
+    return;
+  }
+
+  if(results.length === 0){
+    cards.innerHTML = `<div class="empty"><b>ما لقينا شي يطابق</b>جرب توصيف أوسع أو قلل شرط وحد.</div>`;
+    return;
+  }
+
+  cards.innerHTML = results.map(l=>`
+    <div class="card">
+      <div class="card-main">
+        <div class="card-top">
+          <span class="badge ${l.purpose==='إيجار'?'rent':''}">${l.purpose}</span>
+          <span class="card-title">${l.type} في ${l.neighborhood}</span>
+        </div>
+        <div class="card-loc">${l.city} — ${l.neighborhood}</div>
+        <div class="card-meta">
+          <span><b>${l.area}</b> م²</span>
+          <span><b>${l.rooms ?? '-'}</b> غرف</span>
+        </div>
+        <div class="card-feats">${(l.features || []).join(' · ')}</div>
+      </div>
+      <div class="card-price">${Number(l.price).toLocaleString('en-US')}<small>ريال ${l.purpose==='إيجار'?'سنوياً':''}</small></div>
+    </div>
+  `).join('');
+}
+
+async function runSearch(){
+  const q = document.getElementById('q').value.trim();
+  if(!q) return;
+
+  const btn = document.getElementById('searchBtn');
+  btn.disabled = true;
+  btn.textContent = "جاري البحث...";
+
+  try{
+    const res = await fetch(`${API_BASE}/search?q=${encodeURIComponent(q)}`);
+    if(!res.ok) throw new Error("API error");
+    const data = await res.json();
+
+    document.getElementById('errorBox').style.display = 'none';
+    renderReceipt(data.filters);
+    renderResults(data.results, q);
+  }catch(e){
+    document.getElementById('errorBox').style.display = 'block';
+  }finally{
+    btn.disabled = false;
+    btn.textContent = "ابحث";
+  }
+}
+
+function setQuery(el){
+  document.getElementById('q').value = el.textContent;
+  runSearch();
+}
+
+document.getElementById('q').addEventListener('keydown', e=>{
+  if(e.key === 'Enter') runSearch();
+});
+
+checkApiStatus();
+</script>
+
+</body>
+</html>
